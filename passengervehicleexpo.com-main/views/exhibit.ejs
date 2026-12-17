@@ -1,0 +1,57 @@
+<%- include('partials/top') %>
+<%- include('partials/pagehead', { heading: 'Exhibit at Expo ' + s.event_year, crumb: 'Exhibitors', sub: 'Show dates: ' + s.event_dates + ' · Venue: ' + s.venue + ', ' + s.venue_city }) %>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker" style="color:var(--red)">Stall details</span><h2 class="display">Price, size &amp; specification</h2></div>
+    <div class="grid g3">
+      <div class="price feature">
+        <span class="chip red tag">Most popular</span>
+        <h3>Shell booth</h3>
+        <div class="amt"><%= s.shell_inr %><br><small>per sqm · <%= s.shell_min %></small></div>
+        <p class="muted" style="margin:10px 0 0">International: <b><%= s.shell_usd %></b> per sqm</p>
+        <ul><% for (const d of h.lines(s.shell_deliverables)) { %><li><%= d %></li><% } %></ul>
+      </div>
+      <div class="price">
+        <h3>Raw space</h3>
+        <div class="amt"><%= s.raw_inr %><br><small>per sqm · <%= s.raw_min %></small></div>
+        <p class="muted" style="margin:10px 0 0">International: <b><%= s.raw_usd %></b> per sqm</p>
+        <ul><li>Bare floor space — build your own stand</li><li>Ideal for vehicle displays</li><li>Power charged separately</li></ul>
+      </div>
+      <div class="price" style="background:var(--navy);color:#dfe5f5;border:0">
+        <h3 style="color:#fff">Ready to book?</h3>
+        <p><%= s.total_stalls %> stalls from 9 sqm to 90 sqm. See live availability and pick your spot on the floor plan.</p>
+        <a class="btn btn-amber" href="/floor-plan">Open floor plan</a>
+        <a class="btn btn-ghost" style="margin-top:10px" href="/register/exhibitor">Register as exhibitor</a>
+        <p style="margin-top:18px;font-size:.9rem">Call <a style="color:var(--amber)" href="<%= h.tel(s.contact1_phone) %>"><%= s.contact1_phone %></a></p>
+      </div>
+    </div>
+    <div class="note" style="margin-top:22px"><b>Power charge:</b> <%= s.power_charge %></div>
+  </div>
+</section>
+
+<section class="section alt" id="sectors">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker" style="color:var(--red)">Focused sectors</span><h2 class="display">Exhibitor profile</h2><p>Products and services on display at the expo.</p></div>
+    <div class="grid g3">
+      <% for (const sec of sectors) { %>
+      <article class="card reveal"><div class="ico"><%- h.icon(sec.subtitle) %></div><h3><%= sec.title %></h3><ul><% for (const l of h.lines(sec.body)) { %><li><%= l %></li><% } %></ul></article>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section dark" id="marketing">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker">Promotion</span><h2 class="display">Marketing campaign</h2><p><%= s.marketing_intro %></p></div>
+    <ul class="list-cols"><% for (const m of marketing) { %><li><%= m.title %></li><% } %></ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head center"><span class="kicker" style="color:var(--red)">Why exhibit</span><h2 class="display">What you get</h2></div>
+    <div class="benefits"><% for (const b of benefits) { %><div><%= b.title %></div><% } %></div>
+  </div>
+</section>
+<%- include('partials/bottom') %>

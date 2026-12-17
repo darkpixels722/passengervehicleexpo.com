@@ -1,0 +1,51 @@
+<%- include('_top') %>
+<% const has = (f) => cfg.fields.includes(f); %>
+<div class="topline"><div><h1>Sections &amp; lists</h1><span class="muted">Repeating blocks shown on the website.</span></div>
+  <a class="btn primary" href="/admin/content/<%= c %>/new">+ Add to <%= cfg.label %></a></div>
+<div class="tabs"><% for (const [k, v] of Object.entries(COLLECTIONS)) { %><a class="<%= k === c ? 'on' : '' %>" href="/admin/content/<%= k %>"><%= v.label %></a><% } %></div>
+
+<% if (edit) { %>
+<form class="panel" method="post" action="/admin/content/<%= c %>/<%= edit.id %>" enctype="multipart/form-data" data-folder="<%= c %>" data-busy="Saving…">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2><%= edit.id === 'new' ? 'New item' : 'Edit item' %> — <%= cfg.label %></h2>
+  <% if (cfg.hint) { %><p class="help" style="margin-top:-6px"><%= cfg.hint %></p><% } %>
+  <div class="fgrid">
+    <div class="frow"><label class="l">Title</label><input name="title" value="<%= edit.title %>" required></div>
+    <% if (has('subtitle')) { %><div class="frow"><label class="l">Subtitle</label><input name="subtitle" value="<%= edit.subtitle %>"></div><% } %>
+    <% if (has('link')) { %><div class="frow"><label class="l">Link (optional)</label><input name="link" type="url" value="<%= edit.link %>" placeholder="https://"></div><% } %>
+    <div class="frow"><label class="l">Order</label><input name="sort" type="number" value="<%= edit.sort %>"></div>
+  </div>
+  <% if (has('body')) { %><div class="frow"><label class="l">Body</label><textarea name="body" rows="8"><%= edit.body %></textarea></div><% } %>
+  <% if (has('image')) { %>
+    <div class="frow"><label class="l">Image</label>
+      <img id="pv_item" class="preview-img" src="<%= h.img(edit.image_url, 520) %>" alt="" <%= edit.image_url ? '' : 'style=display:none' %>>
+      <input type="file" name="image" accept="image/*" data-preview="pv_item">
+      <% if (edit.image_url) { %><label style="display:flex;gap:6px;margin-top:6px"><input type="checkbox" name="remove_image" value="1"> Remove image</label><% } %>
+    </div>
+  <% } %>
+  <label style="display:flex;gap:8px;align-items:center;margin-bottom:16px"><input type="checkbox" name="active" value="1" <%= edit.active ? 'checked' : '' %>> Show on website</label>
+  <button class="btn primary">Save</button> <a class="btn" href="/admin/content/<%= c %>">Cancel</a>
+</form>
+<% } %>
+
+<div class="tablewrap"><table class="t">
+  <thead><tr><th>#</th><% if (has('image')) { %><th>Image</th><% } %><th>Title</th><% if (has('subtitle')) { %><th>Subtitle</th><% } %><% if (has('body')) { %><th>Body</th><% } %><th>Visible</th><th></th></tr></thead>
+  <tbody>
+  <% for (const r of rows) { %>
+    <tr>
+      <td><%= r.sort %></td>
+      <% if (has('image')) { %><td><% if (r.image_url) { %><img class="thumb" src="<%= h.img(r.image_url, 160) %>" alt=""><% } %></td><% } %>
+      <td><b><%= r.title %></b></td>
+      <% if (has('subtitle')) { %><td><%= r.subtitle %></td><% } %>
+      <% if (has('body')) { %><td class="muted"><%= r.body.length > 120 ? r.body.slice(0, 120) + '…' : r.body %></td><% } %>
+      <td><%= r.active ? 'Yes' : 'Hidden' %></td>
+      <td style="white-space:nowrap">
+        <a class="btn sm" href="/admin/content/<%= c %>/<%= r.id %>">Edit</a>
+        <form class="inline" method="post" action="/admin/content/<%= c %>/<%= r.id %>/delete" data-confirm="Delete “<%= r.title %>”?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger">Delete</button></form>
+      </td>
+    </tr>
+  <% } %>
+  <% if (!rows.length) { %><tr><td colspan="7" class="muted">Nothing here yet.</td></tr><% } %>
+  </tbody>
+</table></div>
+<%- include('_bottom') %>

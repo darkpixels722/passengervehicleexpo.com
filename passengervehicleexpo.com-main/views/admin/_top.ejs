@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title><%= title %> · Admin · <%= s.site_name %></title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/admin.css?v=<%= h.v %>">
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <a class="brand" href="/admin"><img src="<%= h.img(s.logo, 120) %>" alt=""> Admin</a>
+    <a href="/admin" class="<%= path === '/' ? 'on' : '' %>">Dashboard</a>
+    <h4>Registrations</h4>
+    <% for (const [k, f] of Object.entries(FORMS)) { %><a href="/admin/registrations?type=<%= k %>" class="<%= typeof type !== 'undefined' && type === k && path.startsWith('/registrations') ? 'on' : '' %>"><%= f.label.replace(' Registration', 's').replace('Message', 'Messages').replace('Enquiry', 'Enquiries') %></a><% } %>
+    <h4>Website</h4>
+    <a href="/admin/settings" class="<%= path.startsWith('/settings') ? 'on' : '' %>">Site content &amp; settings</a>
+    <a href="/admin/content/stats" class="<%= path.startsWith('/content') ? 'on' : '' %>">Sections &amp; lists</a>
+    <a href="/admin/gallery" class="<%= path.startsWith('/gallery') ? 'on' : '' %>">Gallery</a>
+    <a href="/admin/documents" class="<%= path.startsWith('/documents') ? 'on' : '' %>">Documents &amp; PDFs</a>
+    <a href="/admin/stalls" class="<%= path.startsWith('/stalls') ? 'on' : '' %>">Stalls &amp; floor plan</a>
+    <h4>Account</h4>
+    <a href="/admin/account" class="<%= path.startsWith('/account') ? 'on' : '' %>">Admin users</a>
+    <a href="/" target="_blank">View website ↗</a>
+    <form method="post" action="/admin/logout" style="margin-top:8px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm" style="width:100%">Log out <%= admin.email %></button></form>
+    <% if (!cloudOn) { %><p class="help" style="color:#ffb400;margin:16px 8px">Cloudinary is not configured — uploads are stored on the server.</p><% } %>
+  </aside>
+  <main class="main">
+    <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.text %></div><% } %>

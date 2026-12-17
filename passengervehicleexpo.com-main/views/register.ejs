@@ -1,0 +1,38 @@
+<%- include('partials/top') %>
+<%
+  const subs = { visitor: 'Free entry for trade visitors — get your QR e-pass instantly.', exhibitor: 'Tell us about your company and the space you need. Our team will get back with availability and a quote.', award: 'Nominate your fleet or company for the Passenger Vehicle Expo ' + s.event_year + ' Awards.' };
+  const isOpen = !page.flag || h.on(s[page.flag]);
+%>
+<%- include('partials/pagehead', { heading: page.title, crumb: 'Registration', sub: subs[type] }) %>
+<section class="section" style="padding-top:50px">
+  <div class="wrap reg-layout">
+    <div class="form-card">
+      <% if (done) { %>
+        <div class="success">
+          <div class="tick">✓</div>
+          <h2>Thank you, <%= done.name %>!</h2>
+          <p>Your <%= page.title.toLowerCase() %> has been received.<br>Reference number: <code><%= done.ref %></code></p>
+          <p class="muted">Our team will contact you shortly. Keep the reference number for future communication.</p>
+          <a class="btn btn-red" href="/">Back to home</a>
+        </div>
+      <% } else if (!isOpen) { %>
+        <div class="success"><h2>Registration is closed</h2><p class="muted">Please contact us at <a href="<%= h.tel(s.contact1_phone) %>"><%= s.contact1_phone %></a> or <a href="mailto:<%= s.email %>"><%= s.email %></a>.</p></div>
+      <% } else { %>
+        <% if (page.note && s[page.note]) { %><div class="note" style="margin-bottom:24px"><%= s[page.note] %></div><% } %>
+        <form method="post" action="<%= page.path %>" novalidate>
+          <%- include('partials/fields', { form, values, errors }) %>
+          <button class="btn btn-red" style="margin-top:24px">Submit <%= type === 'visitor' ? '& get e-pass' : 'registration' %></button>
+        </form>
+      <% } %>
+    </div>
+    <aside class="side-info">
+      <div class="info"><%- h.icon('calendar') %><div><b>Show dates</b><%= s.event_dates %><br><span class="muted"><%= s.event_hours %></span></div></div>
+      <div class="info"><%- h.icon('pin') %><div><b>Venue</b><%= s.venue %><br><span class="muted"><%= s.venue_city %></span></div></div>
+      <div class="info"><%- h.icon('phone') %><div><b>Need help?</b><%= s.contact1_name %> · <a href="<%= h.tel(s.contact1_phone) %>"><%= s.contact1_phone %></a><% if (s.contact2_phone) { %><br><%= s.contact2_name %> · <a href="<%= h.tel(s.contact2_phone) %>"><%= s.contact2_phone %></a><% } %></div></div>
+      <div class="info"><%- h.icon('mail') %><div><b>Email</b><a href="mailto:<%= s.email %>"><%= s.email %></a></div></div>
+      <% if (type === 'exhibitor') { %><a class="btn btn-ghost dark" href="/floor-plan"><%- h.icon('grid') %> View floor plan</a><% } %>
+      <% if (type === 'visitor') { %><a class="btn btn-ghost dark" href="/pass">Already registered? Find your e-pass</a><% } %>
+    </aside>
+  </div>
+</section>
+<%- include('partials/bottom') %>

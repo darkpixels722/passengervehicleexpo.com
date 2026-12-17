@@ -1,0 +1,16 @@
+<%- include('partials/top') %>
+<%- include('partials/pagehead', { heading: album.title, crumb: 'Gallery / ' + album.grp, sub: album.description || (images.length + ' photos') }) %>
+<section class="section" style="padding-top:40px">
+  <div class="wrap">
+    <div class="tabs">
+      <a href="/gallery">← All albums</a>
+      <a class="on" href="/gallery/<%= album.slug %>"><%= album.title %></a>
+      <% for (const o of others) { %><a href="/gallery/<%= o.slug %>"><%= o.title %></a><% } %>
+    </div>
+    <div class="masonry" data-lightbox>
+      <% for (const im of images) { %><a href="<%= h.img(im.url, 1800) %>" data-cap="<%= im.caption %>"><img src="<%= h.img(im.url, 600) %>" alt="<%= im.caption || album.title %>" loading="lazy"></a><% } %>
+    </div>
+    <% if (!images.length) { %><p class="muted">No photos in this album yet.</p><% } %>
+  </div>
+</section>
+<%- include('partials/bottom') %>

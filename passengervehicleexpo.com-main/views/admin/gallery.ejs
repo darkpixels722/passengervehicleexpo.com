@@ -1,0 +1,23 @@
+<%- include('_top') %>
+<div class="topline"><div><h1>Gallery</h1><span class="muted"><%= albums.length %> albums · <%= albums.reduce((a, b) => a + b.n, 0) %> photos</span></div></div>
+<form class="panel" method="post" action="/admin/gallery">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>New album</h2>
+  <div class="fgrid">
+    <div class="frow"><label class="l">Album title</label><input name="title" required placeholder="e.g. Expo 2027 — Day 1"></div>
+    <div class="frow"><label class="l">Group</label><input name="grp" list="grps" placeholder="e.g. Passenger Vehicle Expo 2027"><datalist id="grps"><% for (const g of [...new Set(albums.map(a => a.grp))]) { %><option value="<%= g %>"><% } %></datalist></div>
+  </div>
+  <button class="btn primary">Create album</button>
+</form>
+<div class="tablewrap"><table class="t">
+  <thead><tr><th>Order</th><th>Cover</th><th>Album</th><th>Group</th><th>Photos</th><th>Visible</th><th></th></tr></thead>
+  <tbody>
+  <% for (const a of albums) { %>
+    <tr><td><%= a.sort %></td><td><% if (a.cover) { %><img class="thumb" src="<%= h.img(a.cover, 160) %>" alt=""><% } %></td>
+      <td><a href="/admin/gallery/<%= a.id %>"><b><%= a.title %></b></a><br><small class="muted">/gallery/<%= a.slug %></small></td>
+      <td><%= a.grp %></td><td><%= a.n %></td><td><%= a.active ? 'Yes' : 'Hidden' %></td>
+      <td><a class="btn sm" href="/admin/gallery/<%= a.id %>">Manage photos</a></td></tr>
+  <% } %>
+  </tbody>
+</table></div>
+<%- include('_bottom') %>

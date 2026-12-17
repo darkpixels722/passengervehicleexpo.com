@@ -1,0 +1,26 @@
+<%- include('_top') %>
+<div class="topline"><div><h1>Site content &amp; settings</h1><span class="muted">Every text, image and link on the website. Changes go live immediately.</span></div></div>
+<div class="tabs"><% for (const g of groups) { %><a class="<%= g === grp ? 'on' : '' %>" href="?group=<%= encodeURIComponent(g) %>"><%= g %></a><% } %></div>
+<form class="panel" method="post" action="/admin/settings" enctype="multipart/form-data" data-folder="site" data-busy="Saving…">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="_group" value="<%= grp %>">
+  <% for (const r of rows) { %>
+    <div class="frow">
+      <label class="l" for="s_<%= r.key %>"><%= r.label %></label>
+      <% if (r.type === 'textarea') { %>
+        <textarea id="s_<%= r.key %>" name="<%= r.key %>" rows="<%= Math.min(14, Math.max(4, Math.ceil(r.value.length / 110))) %>"><%= r.value %></textarea>
+        <div class="help">Leave a blank line between paragraphs.</div>
+      <% } else if (r.type === 'image') { %>
+        <img id="pv_<%= r.key %>" class="preview-img" src="<%= h.img(r.value, 520) %>" alt="" <%= r.value ? '' : 'style=display:none' %>>
+        <input type="file" name="file_<%= r.key %>" accept="image/*" data-preview="pv_<%= r.key %>">
+        <div class="help">Upload a new image to replace the current one<%= cloudOn ? ' (stored on Cloudinary)' : '' %>.</div>
+      <% } else if (r.type === 'bool') { %>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s_<%= r.key %>" name="<%= r.key %>" value="true" <%= h.on(r.value) ? 'checked' : '' %>> Enabled</label>
+      <% } else { %>
+        <input id="s_<%= r.key %>" name="<%= r.key %>" type="<%= r.type === 'date' ? 'date' : r.type === 'url' ? 'url' : 'text' %>" value="<%= r.value %>">
+      <% } %>
+    </div>
+  <% } %>
+  <button class="btn primary">Save <%= grp %></button>
+</form>
+<%- include('_bottom') %>

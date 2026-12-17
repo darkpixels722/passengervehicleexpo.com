@@ -1,0 +1,91 @@
+<%- include('partials/top') %>
+<%- include('partials/pagehead', { heading: 'Floor Plan', crumb: 'Exhibitors / Floor plan', sub: s.venue + ' · ' + s.event_dates + ' · ' + stalls.length + ' stalls. Click any available stall to enquire.' }) %>
+<%
+  const by = {}; stalls.forEach(st => { (by[st.size] = by[st.size] || []).push(st); });
+  const sizes = Object.keys(by).sort((a, b) => by[a][0].area_sqm - by[b][0].area_sqm);
+  const avail = stalls.filter(x => x.status === 'available').length;
+  const R = plan.RECTS;
+%>
+<section class="section" id="plan" style="padding-top:50px">
+  <div class="wrap">
+    <div class="fp-tools">
+      <div class="legend">
+        <span><i style="background:#d6f5e1"></i>Available (<%= avail %>)</span>
+        <span><i style="background:#ffe3a0"></i>Reserved (<%= stalls.filter(x => x.status === 'reserved').length %>)</span>
+        <span><i style="background:#f3c1c8"></i>Booked (<%= stalls.filter(x => x.status === 'booked').length %>)</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <select id="f-size" aria-label="Filter by size"><option value="">All sizes</option><% for (const z of sizes) { %><option value="<%= z %>"><%= z %> m (<%= by[z].length %>)</option><% } %></select>
+        <select id="f-status" aria-label="Filter by status"><option value="">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="booked">Booked</option></select>
+      </div>
+    </div>
+    <div id="stall-info" class="muted" style="min-height:28px;margin-bottom:8px">Tip: click a stall to see details and send an enquiry.</div>
+    <div class="fp-wrap" style="position:relative">
+      <div id="stall-pop" class="stall-pop" hidden></div>
+      <svg class="fp" viewBox="170 300 1730 850" role="img" aria-label="Interactive floor plan of <%= s.venue %>">
+        <rect x="<%= plan.HALL.x %>" y="<%= plan.HALL.y %>" width="<%= plan.HALL.w %>" height="<%= plan.HALL.h %>" fill="#f6f8fc" stroke="#0b1630" stroke-width="3" rx="6"/>
+        <% for (const f of plan.FIXTURES) { const fill = f.kind === 'food' ? '#6aa0ff' : f.kind === 'conf' ? '#f59df5' : '#0b1630'; %>
+          <rect x="<%= f.x %>" y="<%= f.y %>" width="<%= f.w %>" height="<%= f.h %>" fill="<%= fill %>" stroke="#0b1630" stroke-width="1.5"/>
+          <text x="<%= f.x + f.w / 2 %>" y="<%= f.y + f.h / 2 %>" fill="#fff" font-size="15" font-weight="800" text-anchor="middle" dominant-baseline="middle" <% if (f.h > f.w) { %>transform="rotate(-90 <%= f.x + f.w / 2 %> <%= f.y + f.h / 2 %>)"<% } %>><%= f.label %></text>
+        <% } %>
+        <rect x="<%= plan.ENTRY.x %>" y="<%= plan.ENTRY.y %>" width="<%= plan.ENTRY.w %>" height="<%= plan.ENTRY.h %>" fill="#fff1f3" stroke="#c8102e" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="<%= plan.ENTRY.x + plan.ENTRY.w / 2 %>" y="<%= plan.ENTRY.y + 40 %>" fill="#c8102e" font-size="20" font-weight="800" text-anchor="middle"><%= plan.ENTRY.label %></text>
+        <text x="1890" y="760" fill="#c8102e" font-size="18" font-weight="700" text-anchor="end">Shutter ▸</text>
+        <% for (const st of stalls) { const r = R[st.num]; if (!r) continue; const [x, y, w, hgt] = r; const tall = hgt > w * 1.4 && w < 60; %>
+          <g class="stall <%= st.status %>" tabindex="0" data-code="<%= st.code %>" data-size="<%= st.size %>" data-area="<%= st.area_sqm %>" data-status="<%= st.status %>" data-company="<%= st.status !== 'available' ? (st.company || '').trim() : '' %>">
+            <title><%= st.code %> · <%= st.size %> m · <%= st.status %><%= st.company && st.status !== 'available' ? ' · ' + st.company : '' %></title>
+            <rect x="<%= x %>" y="<%= y %>" width="<%= w %>" height="<%= hgt %>"/>
+            <%
+              const co = st.status === 'booked' && st.company ? st.company.trim() : '';
+              const pad = 3, k = st.code.length * 0.72 + st.size.length * 0.9 * 0.66;
+              const sideFs = Math.min(16, (w - pad * 5) / k);
+              const side = sideFs >= 12;
+              const cs = side ? sideFs : Math.min(16, (w - pad * 2) / (st.code.length * 0.64), (hgt - pad * 2 - 4) / 1.9), ss = cs * 0.9;
+              const top = cs + pad + 2, bottom = side ? 0 : ss + pad + 2;
+              const f = co && plan.fit(co, (tall ? hgt - top - bottom : w) - 6, (tall ? w : hgt - top - bottom) - 4, 14, 4);
+            %>
+            <text class="cn" x="<%= x + pad %>" y="<%= y + pad %>" text-anchor="start" dominant-baseline="hanging" style="font-size:<%= cs %>px"><%= st.code %></text>
+            <text class="sz" x="<%= x + w - pad %>" y="<%= side ? y + pad + (cs - ss) * 0.6 : y + hgt - pad %>" text-anchor="end" dominant-baseline="<%= side ? 'hanging' : 'auto' %>" style="font-size:<%= ss %>px"><%= st.size %></text>
+            <% if (f && f.size >= 6) { const cx = x + w / 2, cy = y + top + (hgt - top - bottom) / 2; %>
+              <text class="co" x="<%= cx %>" y="<%= cy - (f.lines.length - 1) * f.size * 0.575 %>" text-anchor="middle" dominant-baseline="middle" style="font-size:<%= f.size %>px"<% if (tall) { %> transform="rotate(-90 <%= cx %> <%= cy %>)"<% } %>><% f.lines.forEach((l, i) => { %><tspan x="<%= cx %>" dy="<%= i ? f.size * 1.15 : 0 %>"><%= l %></tspan><% }) %></text>
+            <% } %>
+          </g>
+        <% } %>
+      </svg>
+    </div>
+    <p class="muted" style="font-size:.85rem;margin-top:10px">Layout is indicative. <a href="<%= h.img(s.floor_plan_image) %>" target="_blank" rel="noopener">Open the official floor plan image</a>.</p>
+
+    <div class="grid g2" style="margin-top:50px;align-items:start">
+      <div>
+        <h2 class="display" style="font-size:2.4rem">Stall sizes</h2>
+        <table class="size-table">
+          <thead><tr><th>Size (m)</th><th>Area</th><th>Stalls</th><th>Available</th></tr></thead>
+          <tbody>
+          <% for (const z of sizes) { const l = by[z]; %>
+            <tr><td><b><%= z %></b></td><td><%= l[0].area_sqm %> sqm</td><td><%= l.length %></td><td><%= l.filter(x => x.status === 'available').length %></td></tr>
+          <% } %>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h2 class="display" style="font-size:2.4rem">Pricing</h2>
+        <div class="price feature" style="margin-bottom:16px"><h3>Shell booth</h3><div class="amt"><%= s.shell_inr %> <small>per sqm · <%= s.shell_min %></small></div></div>
+        <div class="price"><h3>Raw space</h3><div class="amt"><%= s.raw_inr %> <small>per sqm · <%= s.raw_min %></small></div></div>
+        <p style="margin-top:16px"><a href="/exhibit">Full pricing &amp; deliverables →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal <%= open ? 'open' : '' %>" id="stall-modal" role="dialog" aria-modal="true" aria-labelledby="stall-title">
+  <div class="form-card">
+    <button class="close" type="button" aria-label="Close">×</button>
+    <h2 id="stall-title" class="display" style="font-size:2.2rem">Enquire about this stall</h2>
+    <p class="muted">Our team will call you with availability and a quote.</p>
+    <form method="post" action="/floor-plan">
+      <%- include('partials/fields', { form, values, errors }) %>
+      <button class="btn btn-red" style="margin-top:20px">Send enquiry</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/bottom') %>

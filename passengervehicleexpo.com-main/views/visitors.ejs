@@ -1,0 +1,19 @@
+<%- include('partials/top') %>
+<%- include('partials/pagehead', { heading: 'Visitor Profile', crumb: 'Visitors', sub: 'A diverse audience from every segment of the passenger transport industry.' }) %>
+<section class="section dark">
+  <div class="wrap">
+    <div class="sec-head"><p>At the Passenger Vehicle Expo we welcome visitors from every segment of the transportation industry. With such extensive representation from the passenger vehicle community, the expo is an unmatched opportunity to connect with industry peers, explore collaborations and showcase your offerings to a targeted audience.</p></div>
+    <div class="profile"><% for (const v of visitor) { %><div><b><%= v.title %></b><span><%= v.body %></span></div><% } %></div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head center"><span class="kicker" style="color:var(--red)">Why visit</span><h2 class="display">Benefits of attending</h2></div>
+    <div class="benefits"><% for (const b of benefits) { %><div><%= b.title %></div><% } %></div>
+    <div class="cta-band" style="margin-top:60px">
+      <div><h2 class="display">Entry is free for trade visitors</h2><p>Register online and get your QR e-pass instantly. <%= s.event_dates %> · <%= s.venue %>.</p></div>
+      <div class="ctas"><a class="btn btn-amber" href="/register/visitor">Register now</a><a class="btn btn-ghost" href="/pass">Find my e-pass</a></div>
+    </div>
+  </div>
+</section>
+<%- include('partials/bottom') %>

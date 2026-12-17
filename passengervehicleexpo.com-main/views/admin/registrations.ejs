@@ -1,0 +1,35 @@
+<%- include('_top') %>
+<% const cols = FORMS[type].fields.filter(f => !['name','mobile','email','company'].includes(f.name) && f.type !== 'textarea').slice(0, 3); %>
+<div class="topline"><div><h1><%= title %></h1><span class="muted"><%= total %> record(s)</span></div>
+  <a class="btn dark" href="/admin/registrations/export.csv?type=<%= type %>">Export all to CSV (Excel)</a></div>
+<div class="tabs">
+  <% for (const [k, f] of Object.entries(FORMS)) { %><a class="<%= k === type ? 'on' : '' %>" href="?type=<%= k %>"><%= f.label %> (<%= counts[k] || 0 %>)</a><% } %>
+</div>
+<form class="panel" method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:14px">
+  <input type="hidden" name="type" value="<%= type %>">
+  <div style="flex:1;min-width:220px"><label class="l">Search</label><input name="q" value="<%= search %>" placeholder="Name, mobile, email, company, ref…"></div>
+  <div><label class="l">Status</label><select name="status"><option value="">All</option><% for (const st of STATUSES) { %><option <%= st === status ? 'selected' : '' %>><%= st %></option><% } %></select></div>
+  <button class="btn primary">Filter</button>
+  <% if (search || status) { %><a class="btn" href="?type=<%= type %>">Clear</a><% } %>
+</form>
+<div class="tablewrap"><table class="t">
+  <thead><tr><th>Ref</th><th>Received</th><th>Name</th><th>Company</th><th>Mobile</th><th>Email</th><% for (const c of cols) { %><th><%= c.label %></th><% } %><th>Status</th></tr></thead>
+  <tbody>
+  <% for (const r of rows) { %>
+    <tr>
+      <td><a href="/admin/registrations/<%= r.id %>"><b><%= r.ref_code %></b></a></td>
+      <td style="white-space:nowrap"><%= h.date(r.created_at) %></td>
+      <td><%= r.name %></td><td><%= r.company %></td>
+      <td><a href="<%= h.tel(r.mobile) %>"><%= r.mobile %></a></td>
+      <td><% if (r.email) { %><a href="mailto:<%= r.email %>"><%= r.email %></a><% } %></td>
+      <% for (const c of cols) { const v = r.data[c.name]; %><td><%= Array.isArray(v) ? v.join(', ') : v %></td><% } %>
+      <td><span class="pill <%= r.status %>"><%= r.status %></span></td>
+    </tr>
+  <% } %>
+  <% if (!rows.length) { %><tr><td colspan="<%= 7 + cols.length %>" class="muted">No records found.</td></tr><% } %>
+  </tbody>
+</table></div>
+<% if (total > 50) { const pages = Math.ceil(total / 50); %>
+  <div class="tabs" style="margin-top:16px"><% for (let p = 1; p <= pages; p++) { %><a class="<%= p === page ? 'on' : '' %>" href="?type=<%= type %>&status=<%= status %>&q=<%= encodeURIComponent(search) %>&page=<%= p %>"><%= p %></a><% } %></div>
+<% } %>
+<%- include('_bottom') %>

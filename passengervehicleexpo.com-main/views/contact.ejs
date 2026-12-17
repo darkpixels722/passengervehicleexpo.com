@@ -1,0 +1,24 @@
+<%- include('partials/top') %>
+<%- include('partials/pagehead', { heading: 'Contact Us', crumb: 'Contact', sub: 'Questions about exhibiting, visiting, sponsorship or awards? We are here to help.' }) %>
+<section class="section" style="padding-top:50px">
+  <div class="wrap reg-layout">
+    <div class="form-card">
+      <% if (done) { %>
+        <div class="success"><div class="tick">✓</div><h2>Message sent</h2><p>Thanks, <%= done.name %>. We’ll reply soon. Reference: <code><%= done.ref %></code></p></div>
+      <% } else { %>
+        <h2 class="display" style="font-size:2.4rem">Send us a message</h2>
+        <form method="post" action="/contact" novalidate>
+          <%- include('partials/fields', { form, values, errors }) %>
+          <button class="btn btn-red" style="margin-top:24px">Send message</button>
+        </form>
+      <% } %>
+    </div>
+    <aside class="side-info">
+      <div class="info"><%- h.icon('pin') %><div><b><%= s.company_name %></b><span class="muted"><%= s.company_tag %></span><br><%= s.address %></div></div>
+      <div class="info"><%- h.icon('phone') %><div><b>Phone</b><%= s.contact1_name %><br><a href="<%= h.tel(s.contact1_phone) %>"><%= s.contact1_phone %></a><% if (s.contact2_phone) { %><br><%= s.contact2_name %><br><a href="<%= h.tel(s.contact2_phone) %>"><%= s.contact2_phone %></a><% } %></div></div>
+      <div class="info"><%- h.icon('mail') %><div><b>Email</b><a href="mailto:<%= s.email %>"><%= s.email %></a><% if (s.email_alt) { %><br><a href="mailto:<%= s.email_alt %>"><%= s.email_alt %></a><% } %></div></div>
+    </aside>
+  </div>
+  <% if (s.map_embed) { %><div class="wrap" style="margin-top:50px"><h2 class="display" style="font-size:2.2rem">Venue · <%= s.venue %></h2><iframe class="map" src="<%= s.map_embed %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map"></iframe></div><% } %>
+</section>
+<%- include('partials/bottom') %>

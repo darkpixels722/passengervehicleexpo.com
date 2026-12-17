@@ -1,0 +1,30 @@
+<% if (errors._form) { %><div class="alert err"><%= errors._form %></div><% } else if (Object.keys(errors).length) { %><div class="alert err">Please correct the highlighted fields.</div><% } %>
+<div class="fgrid">
+<% for (const f of form.fields) { const v = values[f.name]; const e = errors[f.name]; const id = 'f_' + f.name; %>
+  <% if (f.type === 'checkboxes') { const sel = [].concat(v || []); %>
+  <fieldset class="field <%= e ? 'err' : '' %>">
+    <legend><%= f.label %><% if (f.required) { %> <span class="req">*</span><% } %></legend>
+    <div class="checks">
+      <% for (const o of f.options) { %><label><input type="checkbox" name="<%= f.name %>" value="<%= o %>" <%= sel.includes(o) ? 'checked' : '' %>> <%= o %></label><% } %>
+    </div>
+    <% if (e) { %><span class="msg"><%= e %></span><% } %>
+  </fieldset>
+  <% } else { %>
+  <div class="field <%= f.half ? 'half' : '' %> <%= e ? 'err' : '' %>">
+    <label for="<%= id %>"><%= f.label %><% if (f.required) { %> <span class="req">*</span><% } %></label>
+    <% if (f.type === 'select') { %>
+      <select id="<%= id %>" name="<%= f.name %>" <%= f.required ? 'required' : '' %>>
+        <option value="">Select…</option>
+        <% for (const o of f.options) { %><option <%= v === o ? 'selected' : '' %>><%= o %></option><% } %>
+      </select>
+    <% } else if (f.type === 'textarea') { %>
+      <textarea id="<%= id %>" name="<%= f.name %>" <%= f.required ? 'required' : '' %> placeholder="<%= f.placeholder || '' %>"><%= v || '' %></textarea>
+    <% } else { %>
+      <input id="<%= id %>" type="<%= f.type %>" name="<%= f.name %>" value="<%= v || '' %>" <%= f.required ? 'required' : '' %> placeholder="<%= f.placeholder || '' %>" <%= f.type === 'tel' ? 'inputmode=tel autocomplete=tel' : '' %> <%= f.name === 'email' ? 'autocomplete=email' : '' %> <%= f.name === 'name' ? 'autocomplete=name' : '' %>>
+    <% } %>
+    <% if (e) { %><span class="msg"><%= e %></span><% } %>
+  </div>
+  <% } %>
+<% } %>
+</div>
+<input class="hp" type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true">

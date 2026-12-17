@@ -1,0 +1,28 @@
+<%- include('partials/top') %>
+<section class="section" style="padding:50px 0 70px;background:var(--cream)">
+  <div class="wrap">
+    <p class="no-print" style="text-align:center;margin-bottom:24px"><b>You’re registered!</b> Save or print this e-pass and show the QR code at the entrance.</p>
+    <div class="pass">
+      <div class="top">
+        <img src="<%= h.img(s.logo, 300) %>" alt="">
+        <h2><%= s.site_name %> <%= s.edition %></h2>
+        <div><%= s.event_dates %> · <%= s.venue %></div>
+        <span class="chip">VISITOR</span>
+      </div>
+      <div class="body">
+        <img class="qr" src="<%= qr %>" alt="QR code <%= r.ref_code %>">
+        <div class="name"><%= r.name %></div>
+        <div class="muted"><%= r.data.designation || '' %><%= r.data.designation && r.company ? ', ' : '' %><%= r.company %></div>
+        <dl>
+          <dt>Pass no.</dt><dd><%= r.ref_code %></dd>
+          <dt>Category</dt><dd><%= r.data.category %></dd>
+          <dt>Mobile</dt><dd><%= r.mobile.replace(/.(?=.{4})/g, '•') %></dd>
+          <dt>City</dt><dd><%= r.data.city %></dd>
+        </dl>
+      </div>
+      <div class="foot">Entry free for trade visitors · <%= s.event_hours %><br>Non-transferable. Carry a photo ID.</div>
+    </div>
+    <p class="no-print" style="text-align:center;margin-top:24px"><button class="btn btn-red" onclick="window.print()">Print / save as PDF</button></p>
+  </div>
+</section>
+<%- include('partials/bottom') %>

@@ -1,0 +1,42 @@
+<%- include('_top') %>
+<div class="topline"><div><h1>Stalls &amp; floor plan</h1><span class="muted">Status shown live on the public floor plan. Booked stalls can’t be enquired about.</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <select id="expst" style="width:auto"><option value="">All stalls</option><option value="booked">Booked only</option><option value="reserved">Reserved only</option><option value="available">Available only</option></select>
+    <a class="btn dark exp" data-ext="xlsx" href="/admin/stalls/export.xlsx">Export Excel</a>
+    <a class="btn dark exp" data-ext="pdf" href="/admin/stalls/export.pdf">Export PDF</a>
+    <a class="btn" href="/floor-plan" target="_blank">View floor plan ↗</a></div></div>
+<form method="post" action="/admin/stalls" data-busy="Saving…">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+    <input id="flt" placeholder="Filter by stall, size, company…" style="max-width:320px">
+    <button class="btn primary">Save all changes</button>
+  </div>
+  <div class="tablewrap" style="max-height:72vh"><table class="t" id="st">
+    <thead><tr><th>Stall</th><th>Size</th><th>Area</th><th>Status</th><th>Company</th><th>Notes</th><th>Enquiries</th></tr></thead>
+    <tbody>
+    <% for (const st of stalls) { %>
+      <tr class="stall-row <%= st.status %>">
+        <td><b><%= st.code %></b><input type="hidden" name="code" value="<%= st.code %>"></td>
+        <td><%= st.size %></td><td><%= st.area_sqm %> sqm</td>
+        <td><select name="status_<%= st.code %>"><% for (const o of ['available', 'reserved', 'booked']) { %><option <%= o === st.status ? 'selected' : '' %>><%= o %></option><% } %></select></td>
+        <td><input name="company_<%= st.code %>" value="<%= st.company %>"></td>
+        <td><input name="notes_<%= st.code %>" value="<%= st.notes %>"></td>
+        <td><% const k = Object.keys(enq).filter(x => x.startsWith(st.code + ' ')); const n = k.reduce((a, x) => a + enq[x], 0); %><% if (n) { %><a href="/admin/registrations?type=stall&q=<%= st.code %>%20"><%= n %></a><% } %></td>
+      </tr>
+    <% } %>
+    </tbody>
+  </table></div>
+</form>
+<script>
+  document.getElementById('expst').addEventListener('change', (e) => {
+    document.querySelectorAll('a.exp').forEach((a) => { a.href = '/admin/stalls/export.' + a.dataset.ext + (e.target.value ? '?status=' + e.target.value : ''); });
+  });
+  document.getElementById('flt').addEventListener('input', (e) => {
+    const v = e.target.value.toLowerCase();
+    document.querySelectorAll('#st tbody tr').forEach((tr) => {
+      const txt = tr.innerText.toLowerCase() + ' ' + [...tr.querySelectorAll('input,select')].map((i) => i.value.toLowerCase()).join(' ');
+      tr.style.display = txt.includes(v) ? '' : 'none';
+    });
+  });
+</script>
+<%- include('_bottom') %>

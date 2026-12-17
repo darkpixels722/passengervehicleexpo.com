@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + ' · ' : '' %><%= s.site_name %> <%= s.edition %> — <%= s.event_dates %></title>
+  <meta name="description" content="<%= s.meta_description %>">
+  <meta property="og:title" content="<%= s.site_name %> <%= s.edition %> — <%= s.event_dates %>">
+  <meta property="og:description" content="<%= s.meta_description %>">
+  <meta property="og:image" content="<%= h.img(s.hero_image, 1200) %>">
+  <meta property="og:site_name" content="<%= s.site_name %> 2027">
+  <meta property="og:type" content="website">
+  <meta name="application-name" content="<%= s.site_name %> 2027">
+  <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: s.site_name + ' 2027', alternateName: [s.site_name + ' ' + s.edition, 'PV Expo 2027'], url: 'https://passengervehicleexpo.com/' }).replace(/</g, String.fromCharCode(92) + 'u003c') %></script>
+  <link rel="icon" href="<%= h.img(s.logo, 64) %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css?v=<%= h.v %>">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <div>
+      <%= s.contact1_name %> · <a href="<%= h.tel(s.contact1_phone) %>"><%= s.contact1_phone %></a><% if (s.contact2_phone) { %> &nbsp;/&nbsp; <a href="<%= h.tel(s.contact2_phone) %>"><%= s.contact2_phone %></a><% } %>
+      &nbsp;·&nbsp; <a href="mailto:<%= s.email %>"><%= s.email %></a>
+    </div>
+    <div class="social">
+      <span>Follow us</span>
+      <% for (const k of ['facebook','x','instagram','linkedin','youtube']) { if (s[k]) { %><a href="<%= s[k] %>" target="_blank" rel="noopener" aria-label="<%= k %>"><%- h.icon(k) %></a><% } } %>
+    </div>
+  </div>
+</div>
+<header class="header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="<%= s.site_name %> home"><img src="<%= h.img(s.logo, 600) %>" alt="<%= s.site_name %> <%= s.edition %>"></a>
+    <button class="burger" aria-label="Menu" aria-expanded="false" onclick="const o=document.querySelector('.nav').classList.toggle('open');this.classList.toggle('x',o);this.setAttribute('aria-expanded',o);document.body.classList.toggle('menu-open',o)"><span></span><span></span><span></span></button>
+    <nav class="nav">
+      <a href="/" class="<%= path === '/' ? 'on' : '' %>">Home</a>
+      <a href="/about" class="<%= path === '/about' ? 'on' : '' %>">About</a>
+      <div class="dd"><button>Exhibitors ▾</button>
+        <div class="dd-menu">
+          <a href="/exhibit">Why exhibit &amp; stall pricing</a>
+          <a href="/exhibit#sectors">Exhibitor profile</a>
+          <a href="/floor-plan">Floor plan &amp; stall booking</a>
+          <a href="/exhibit#marketing">Marketing campaign</a>
+          <a href="/register/exhibitor">Exhibitor registration</a>
+        </div>
+      </div>
+      <div class="dd"><button>Visitors ▾</button>
+        <div class="dd-menu">
+          <a href="/visitors">Visitor profile</a>
+          <a href="/register/visitor">Visitor registration</a>
+          <a href="/pass">Download e-pass</a>
+        </div>
+      </div>
+      <a href="/register/award" class="<%= path === '/register/award' ? 'on' : '' %>">Awards</a>
+      <div class="dd"><button>Media ▾</button>
+        <div class="dd-menu">
+          <a href="/gallery">Gallery</a>
+          <a href="/press">Press</a>
+          <a href="/downloads">Brochures &amp; directories</a>
+        </div>
+      </div>
+      <a href="/contact" class="<%= path === '/contact' ? 'on' : '' %>">Contact</a>
+      <a href="/register/visitor" class="btn btn-red btn-sm">Register free</a>
+    </nav>
+  </div>
+</header>
+<main>
+<% if (flash) { %><div class="wrap" style="margin-top:20px"><div class="alert <%= flash.type %>"><%= flash.text %></div></div><% } %>

@@ -1,0 +1,21 @@
+<%- include('partials/top') %>
+<%- include('partials/pagehead', { heading: 'Downloads', crumb: 'Media / Downloads', sub: 'Brochures, floor plans and exhibitor directories.' }) %>
+<section class="section" style="padding-top:50px">
+  <div class="wrap">
+    <% const cats = [...new Set(docs.map(d => d.category))]; %>
+    <% for (const c of cats) { %>
+      <h2 class="display" style="font-size:2.2rem;margin-top:30px"><%= c %></h2>
+      <div class="grid g2">
+        <% for (const d of docs.filter(x => x.category === c)) { const pdf = h.isPdf(d.url); %>
+          <div class="doc">
+            <div class="ft <%= pdf ? '' : 'img' %>"><%= pdf ? 'PDF' : 'IMG' %></div>
+            <div><b><%= d.title %></b><small><%= h.bytes(d.bytes) %></small></div>
+            <a class="btn btn-red btn-sm" href="/download/<%= d.id %>" target="_blank" rel="noopener"><%- h.icon('download') %> Open</a>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+    <% if (!docs.length) { %><p class="muted">Documents will be available soon.</p><% } %>
+  </div>
+</section>
+<%- include('partials/bottom') %>

@@ -1,0 +1,33 @@
+<%- include('partials/top') %>
+<%- include('partials/pagehead', { heading: 'About the Expo', crumb: 'About', sub: s.site_name + ' ' + s.edition + ' · ' + s.event_dates + ' · ' + s.venue }) %>
+<section class="section">
+  <div class="wrap split">
+    <div class="reveal">
+      <span class="kicker" style="color:var(--red)">About the event</span>
+      <h2 class="display" style="font-size:3rem">Where India’s passenger mobility meets</h2>
+      <div class="prose"><%- h.para(s.about_event) %><%- h.para(s.intro_text) %></div>
+    </div>
+    <div class="media reveal"><img src="<%= h.img(s.about_image, 900) %>" alt="" loading="lazy"><div class="badge"><b>2023 · 2025 · 2027</b>Three editions</div></div>
+  </div>
+</section>
+<section class="ribbon"><div class="wrap"><% for (const st of stats) { %><div><b><%= st.title %></b><span><%= st.body %></span></div><% } %></div></section>
+<section class="section alt">
+  <div class="wrap split">
+    <div class="reveal" style="text-align:center">
+      <% if (s.organiser_logo) { %><img src="<%= h.img(s.organiser_logo, 400) %>" alt="<%= s.organiser_name %>" style="max-width:260px;margin:0 auto 20px"><% } %>
+      <a class="btn btn-ghost dark" href="<%= s.organiser_web %>" target="_blank" rel="noopener"><%= s.organiser_web.replace(/^https?:\/\//, '') %></a>
+    </div>
+    <div class="reveal">
+      <span class="kicker" style="color:var(--red)">About the organisers</span>
+      <h2 class="display" style="font-size:3rem"><%= s.organiser_name %></h2>
+      <div class="prose"><%- h.para(s.organiser_text) %></div>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap grid g2">
+    <div class="card"><div class="ico"><%- h.icon('users') %></div><h3>Dedicated team</h3><p class="muted"><%= s.team_text %></p></div>
+    <div class="card"><div class="ico"><%- h.icon('wrench') %></div><h3><%= s.company_name %></h3><p class="muted"><%= s.company_tag %><br><%= s.address %></p><a href="/contact">Contact the team →</a></div>
+  </div>
+</section>
+<%- include('partials/bottom') %>

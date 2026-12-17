@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin login · <%= s.site_name %></title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/admin.css?v=3"></head>
+<body><div class="login"><div class="panel">
+  <img src="<%= h.img(s.logo, 300) %>" alt="">
+  <h1 style="text-align:center">Admin panel</h1>
+  <p class="muted" style="text-align:center;margin-top:0"><%= s.site_name %> <%= s.edition %></p>
+  <% if (error) { %><div class="flash err"><%= error %></div><% } %>
+  <form method="post" action="/admin/login">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="frow"><label class="l" for="e">Email</label><input id="e" name="email" type="email" autocomplete="username" required autofocus></div>
+    <div class="frow"><label class="l" for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn primary" style="width:100%;justify-content:center">Log in</button>
+  </form>
+  <p style="text-align:center;margin-bottom:0"><a href="/">← Back to website</a></p>
+</div></div></body></html>

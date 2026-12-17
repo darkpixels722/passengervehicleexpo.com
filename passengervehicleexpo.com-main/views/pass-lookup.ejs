@@ -1,0 +1,15 @@
+<%- include('partials/top') %>
+<%- include('partials/pagehead', { heading: 'Visitor e-Pass', crumb: 'Visitors / e-Pass', sub: 'Already registered? Enter your mobile number to view and print your pass.' }) %>
+<section class="section" style="padding-top:50px">
+  <div class="wrap" style="max-width:560px">
+    <div class="form-card">
+      <% if (error) { %><div class="alert err"><%= error %></div><% } %>
+      <form method="post" action="/pass">
+        <div class="field"><label for="m">Registered mobile number</label><input id="m" name="mobile" type="tel" inputmode="tel" required placeholder="98xxxxxxxx"></div>
+        <button class="btn btn-red" style="margin-top:20px">Show my e-pass</button>
+      </form>
+      <p class="muted" style="margin-top:20px">Not registered yet? <a href="/register/visitor">Register for free</a>.</p>
+    </div>
+  </div>
+</section>
+<%- include('partials/bottom') %>

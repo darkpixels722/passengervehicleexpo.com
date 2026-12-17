@@ -1,0 +1,32 @@
+<%- include('_top') %>
+<div class="topline"><div><a href="/admin/registrations?type=<%= r.type %>">← <%= form ? form.label + 's' : 'Registrations' %></a><h1><%= r.ref_code %> · <%= r.name %></h1><span class="muted">Received <%= h.date(r.created_at) %><%= r.ip ? ' · IP ' + r.ip : '' %></span></div>
+  <div style="display:flex;gap:8px">
+    <% if (r.type === 'visitor') { %><a class="btn" href="/pass/<%= r.ref_code %>" target="_blank">Open e-pass ↗</a><% } %>
+    <% if (r.mobile) { %><a class="btn" href="https://wa.me/<%= r.mobile.replace(/\D/g, '').replace(/^(\d{10})$/, '91$1') %>" target="_blank" rel="noopener">WhatsApp</a><% } %>
+    <% if (r.email) { %><a class="btn" href="mailto:<%= r.email %>?subject=<%= encodeURIComponent(s.site_name + ' ' + s.event_year + ' – ' + r.ref_code) %>">Email</a><% } %>
+  </div>
+</div>
+<div class="fgrid" style="gap:20px;align-items:start">
+  <div class="panel">
+    <h2>Submitted details</h2>
+    <div class="kv">
+      <% for (const f of (form ? form.fields : Object.keys(r.data).map(k => ({ name: k, label: k })))) { const v = r.data[f.name]; %>
+        <div><%= f.label %></div><div><%= Array.isArray(v) ? v.join(', ') : (v || '—') %></div>
+      <% } %>
+    </div>
+  </div>
+  <div>
+    <form class="panel" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2>Follow-up</h2>
+      <div class="frow"><label class="l">Status</label><select name="status"><% for (const st of STATUSES) { %><option <%= st === r.status ? 'selected' : '' %>><%= st %></option><% } %></select></div>
+      <div class="frow"><label class="l">Internal notes</label><textarea name="admin_notes" placeholder="Call notes, quote sent, stall allotted…"><%= r.admin_notes %></textarea></div>
+      <button class="btn primary">Save</button>
+    </form>
+    <form class="panel" method="post" action="/admin/registrations/<%= r.id %>/delete" data-confirm="Delete this record permanently? This cannot be undone.">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h3>Danger zone</h3><button class="btn danger">Delete record</button>
+    </form>
+  </div>
+</div>
+<%- include('_bottom') %>

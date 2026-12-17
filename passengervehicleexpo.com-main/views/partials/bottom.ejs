@@ -1,0 +1,48 @@
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="logo" href="/"><img src="<%= h.img(s.footer_logo || s.logo, 700) %>" alt="<%= s.site_name %>"></a>
+        <p><%= s.site_name %> <%= s.edition %> · <%= s.event_dates %><br><%= s.venue %>, <%= s.venue_city %></p>
+        <div class="social">
+          <% for (const k of ['facebook','x','instagram','linkedin','youtube']) { if (s[k]) { %><a href="<%= s[k] %>" target="_blank" rel="noopener" aria-label="<%= k %>"><%- h.icon(k) %></a><% } } %>
+        </div>
+      </div>
+      <div>
+        <h4>Exhibit</h4>
+        <ul>
+          <li><a href="/exhibit">Stall pricing</a></li>
+          <li><a href="/floor-plan">Floor plan</a></li>
+          <li><a href="/exhibit#sectors">Exhibitor profile</a></li>
+          <li><a href="/register/exhibitor">Exhibitor registration</a></li>
+          <li><a href="/downloads">Brochure</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Visit</h4>
+        <ul>
+          <li><a href="/visitors">Visitor profile</a></li>
+          <li><a href="/register/visitor">Visitor registration</a></li>
+          <li><a href="/pass">Download e-pass</a></li>
+          <li><a href="/register/award">Award registration</a></li>
+          <li><a href="/gallery">Gallery</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Organised by</h4>
+        <p><b style="color:#fff"><%= s.company_name %></b><br><%= s.company_tag %><br><%= s.address %></p>
+        <p><%= s.contact1_name %> · <a href="<%= h.tel(s.contact1_phone) %>"><%= s.contact1_phone %></a><br>
+           <% if (s.contact2_phone) { %><%= s.contact2_name %> · <a href="<%= h.tel(s.contact2_phone) %>"><%= s.contact2_phone %></a><br><% } %>
+           <a href="mailto:<%= s.email %>"><%= s.email %></a></p>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>© <%= s.event_year %> <%= s.site_name %>. All rights reserved.</span>
+      <span>In association with <%= s.organiser_name %></span>
+    </div>
+  </div>
+</footer>
+<script src="/js/site.js?v=<%= h.v %>" defer></script>
+</body>
+</html>

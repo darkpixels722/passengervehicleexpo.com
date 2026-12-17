@@ -1,0 +1,11 @@
+node_modules/
+.env
+public/uploads/
+*.log
+# Mirror of the old website (238 MB) — kept locally only; the live site doesn't use it
+original_site/
+# Source files supplied for the redesign (copies live in public/seed)
+/*.pdf
+/*.jpeg
+/*.jpg
+.vercel

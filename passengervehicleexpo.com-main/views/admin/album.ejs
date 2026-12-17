@@ -1,0 +1,52 @@
+<%- include('_top') %>
+<div class="topline"><div><a href="/admin/gallery">← Gallery</a><h1><%= album.title %></h1><span class="muted"><%= images.length %> photos · <a href="/gallery/<%= album.slug %>" target="_blank">view on website ↗</a></span></div></div>
+
+<form class="panel" method="post" action="/admin/gallery/<%= album.id %>/upload" enctype="multipart/form-data" data-folder="gallery/<%= album.slug %>" data-busy="Uploading… please wait">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>Upload photos</h2>
+  <label class="drop">
+    <b>Drag &amp; drop photos here</b> or click to choose (up to 60 at a time, JPG/PNG/WebP)
+    <input type="file" name="photos" accept="image/*" multiple style="display:block;margin:12px auto 0;max-width:340px">
+    <div class="picked muted"></div>
+  </label>
+  <button class="btn primary" style="margin-top:12px">Upload to <%= cloudOn ? 'Cloudinary' : 'server' %></button>
+</form>
+
+<details class="panel">
+  <summary style="cursor:pointer;font-weight:700">Album settings</summary>
+  <form method="post" action="/admin/gallery/<%= album.id %>" style="margin-top:14px">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="fgrid">
+      <div class="frow"><label class="l">Title</label><input name="title" value="<%= album.title %>" required></div>
+      <div class="frow"><label class="l">Group</label><input name="grp" value="<%= album.grp %>" list="grps"><datalist id="grps"><% for (const g of groups) { %><option value="<%= g %>"><% } %></datalist></div>
+      <div class="frow"><label class="l">URL slug</label><input name="slug" value="<%= album.slug %>"></div>
+      <div class="frow"><label class="l">Order</label><input name="sort" type="number" value="<%= album.sort %>"></div>
+    </div>
+    <div class="frow"><label class="l">Description</label><textarea name="description" rows="3"><%= album.description %></textarea></div>
+    <label style="display:flex;gap:8px;margin-bottom:14px"><input type="checkbox" name="active" value="1" <%= album.active ? 'checked' : '' %>> Show on website</label>
+    <button class="btn primary">Save album</button>
+  </form>
+  <form method="post" action="/admin/gallery/<%= album.id %>/delete" data-confirm="Delete this album and all <%= images.length %> photos? This cannot be undone." style="margin-top:14px">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger">Delete album</button>
+  </form>
+</details>
+
+<% if (images.length) { %>
+<form method="post" action="/admin/gallery/<%= album.id %>/images" data-busy="Saving…">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="topline"><h2 style="margin:0">Photos</h2><button class="btn primary">Save captions, order &amp; deletions</button></div>
+  <div class="imggrid">
+    <% for (const im of images) { %>
+      <div class="imgcard">
+        <a href="<%= im.url %>" target="_blank"><img src="<%= h.img(im.url, 360) %>" alt="" loading="lazy"></a>
+        <div class="b">
+          <input type="hidden" name="img" value="<%= im.id %>">
+          <input name="cap_<%= im.id %>" value="<%= im.caption %>" placeholder="Caption">
+          <div style="display:flex;gap:6px;align-items:center"><input name="sort_<%= im.id %>" type="number" value="<%= im.sort %>" style="width:70px" title="Order"><label><input type="checkbox" name="del" value="<%= im.id %>"> Delete</label></div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</form>
+<% } %>
+<%- include('_bottom') %>

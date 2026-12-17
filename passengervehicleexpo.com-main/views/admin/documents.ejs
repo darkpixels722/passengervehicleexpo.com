@@ -1,0 +1,31 @@
+<%- include('_top') %>
+<div class="topline"><div><h1>Documents &amp; PDFs</h1><span class="muted">Brochures, floor plans and exhibitor directories shown on the Downloads page.</span></div></div>
+<form class="panel" method="post" action="/admin/documents" enctype="multipart/form-data" data-folder="documents" data-busy="Uploading…">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h2>Upload a document</h2>
+  <div class="fgrid">
+    <div class="frow"><label class="l">Title</label><input name="title" required placeholder="e.g. Exhibitor Directory 2027"></div>
+    <div class="frow"><label class="l">Category</label><input name="category" list="cats" value="Brochure"><datalist id="cats"><% for (const c of [...new Set(docs.map(d => d.category))]) { %><option value="<%= c %>"><% } %></datalist></div>
+  </div>
+  <div class="frow"><input type="file" name="file" accept=".pdf,image/*" required><div class="help">PDF or image. Up to 10 MB per file (Cloudinary free-plan limit). Compress larger PDFs before uploading.</div></div>
+  <button class="btn primary">Upload</button>
+</form>
+<div class="tablewrap"><table class="t">
+  <thead><tr><th>Title</th><th>Category</th><th>Order</th><th>Visible</th><th>Stored</th><th></th></tr></thead>
+  <tbody>
+  <% for (const d of docs) { const fid = 'doc' + d.id; %>
+    <tr>
+      <td><input name="title" form="<%= fid %>" value="<%= d.title %>"><a href="/download/<%= d.id %>" target="_blank" style="font-size:.8rem">open ↗</a></td>
+      <td><input name="category" form="<%= fid %>" value="<%= d.category %>" list="cats"></td>
+      <td style="width:80px"><input name="sort" form="<%= fid %>" type="number" value="<%= d.sort %>"></td>
+      <td><input type="checkbox" form="<%= fid %>" name="active" value="1" <%= d.active ? 'checked' : '' %>></td>
+      <td><%= d.url.includes('cloudinary') ? 'Cloudinary' : 'Server' %> <span class="muted"><%= h.bytes(d.bytes) %></span></td>
+      <td style="white-space:nowrap">
+        <form id="<%= fid %>" class="inline" method="post" action="/admin/documents/<%= d.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm">Save</button></form>
+        <form class="inline" method="post" action="/admin/documents/<%= d.id %>/delete" data-confirm="Delete “<%= d.title %>”?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn sm danger">Delete</button></form>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table></div>
+<%- include('_bottom') %>

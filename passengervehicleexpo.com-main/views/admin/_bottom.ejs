@@ -1,0 +1,59 @@
+  </main>
+</div>
+<script>
+  const CSRF = '<%= csrf %>', CLOUD_ON = <%= cloudOn ? 'true' : 'false' %>, MAX = 10 * 1024 * 1024;
+  // Send chosen files straight to Cloudinary, then submit the form with their URLs (keeps requests small).
+  async function directUpload(form, inputs, btn) {
+    const sig = await fetch('/admin/upload-sign', { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': CSRF }, body: JSON.stringify({ folder: form.dataset.folder || 'misc' }) })
+      .then((r) => { if (!r.ok) throw new Error('Could not start the upload (' + r.status + ').'); return r.json(); });
+    const all = inputs.flatMap((inp) => [...inp.files].map((f) => ({ inp, f })));
+    const big = all.find(({ f }) => f.size > MAX);
+    if (big) throw new Error('"' + big.f.name + '" is ' + (big.f.size / 1048576).toFixed(1) + ' MB. The limit is 10 MB per file — please compress it first.');
+    const results = new Map(inputs.map((i) => [i, []]));
+    let done = 0, next = 0;
+    const one = async () => {
+      while (next < all.length) {
+        const { inp, f } = all[next++];
+        const kind = f.type.startsWith('image/') ? 'image' : 'raw';
+        const fd = new FormData();
+        fd.append('file', f);
+        for (const k of ['api_key', 'timestamp', 'signature', 'folder', 'use_filename', 'unique_filename']) fd.append(k, sig[k]);
+        const r = await fetch('https://api.cloudinary.com/v1_1/' + sig.cloud_name + '/' + kind + '/upload', { method: 'POST', body: fd });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error('"' + f.name + '": ' + ((j.error && j.error.message) || 'upload failed'));
+        results.get(inp).push({ url: j.secure_url, public_id: j.public_id, resource_type: kind, bytes: j.bytes, name: f.name });
+        if (btn) btn.textContent = 'Uploading ' + (++done) + ' / ' + all.length + '…';
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(4, all.length) }, one));
+    for (const [inp, list] of results) {
+      const h = document.createElement('input'); h.type = 'hidden'; h.name = inp.name + '__cloud'; h.value = JSON.stringify(list);
+      form.appendChild(h); inp.disabled = true;
+    }
+  }
+  document.addEventListener('submit', async (e) => {
+    const form = e.target, m = form.dataset.confirm;
+    if (m && !confirm(m)) { e.preventDefault(); return; }
+    const b = form.querySelector('button[type=submit],button:not([type])');
+    if (b && form.dataset.busy !== undefined) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = form.dataset.busy || 'Working…'; }
+    const inputs = [...form.querySelectorAll('input[type=file]')].filter((i) => i.name && !i.disabled && i.files.length);
+    if (!CLOUD_ON || !inputs.length) return;
+    e.preventDefault();
+    try { await directUpload(form, inputs, b); form.submit(); }
+    catch (err) { alert(err.message || err); if (b) { b.disabled = false; b.textContent = b.dataset.label; } }
+  });
+  document.querySelectorAll('input[type=file][data-preview]').forEach((inp) => inp.addEventListener('change', () => {
+    const img = document.getElementById(inp.dataset.preview); const f = inp.files[0];
+    if (img && f && f.type.startsWith('image/')) { img.src = URL.createObjectURL(f); img.style.display = 'block'; }
+  }));
+  document.querySelectorAll('.drop').forEach((d) => {
+    const inp = d.querySelector('input[type=file]'); const out = d.querySelector('.picked');
+    const show = () => out && (out.textContent = inp.files.length ? inp.files.length + ' file(s) selected' : '');
+    ['dragover', 'dragenter'].forEach((ev) => d.addEventListener(ev, (e) => { e.preventDefault(); d.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach((ev) => d.addEventListener(ev, () => d.classList.remove('over')));
+    d.addEventListener('drop', (e) => { e.preventDefault(); inp.files = e.dataTransfer.files; show(); });
+    inp.addEventListener('change', show);
+  });
+</script>
+</body>
+</html>

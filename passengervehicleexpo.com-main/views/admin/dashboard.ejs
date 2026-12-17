@@ -1,0 +1,43 @@
+<%- include('_top') %>
+<div class="topline"><div><h1>Dashboard</h1><span class="muted"><%= s.site_name %> <%= s.edition %> · <%= s.event_dates %> · <%= s.venue %></span></div>
+  <a class="btn" href="/" target="_blank">View website ↗</a></div>
+
+<div class="kpis">
+  <% for (const [k, f] of Object.entries(FORMS)) { const c = counts[k] || { n: 0, fresh: 0 }; %>
+    <a class="kpi" href="/admin/registrations?type=<%= k %>"><span><%= f.label.replace(' Registration', 's').replace('Message', 'messages').replace('Enquiry', 'enquiries') %></span><b><%= c.n %></b><% if (c.fresh) { %><em><%= c.fresh %> new</em><% } else { %><span>&nbsp;</span><% } %></a>
+  <% } %>
+</div>
+
+<div class="fgrid" style="gap:20px">
+  <div class="panel">
+    <h2>Registrations — last 14 days</h2>
+    <% const mx = Math.max(1, ...daily.map(d => d.n)); %>
+    <div class="bars" style="margin-top:24px"><% for (const d of daily) { %><div style="height:<%= Math.round(d.n / mx * 100) %>%" title="<%= d.day %>: <%= d.n %>"><span><%= d.n || '' %></span></div><% } %></div>
+    <div class="bars-x"><% daily.forEach((d, i) => { %><span><%= i % 2 ? '' : d.day %></span><% }) %></div>
+  </div>
+  <div class="panel">
+    <h2>Stalls</h2>
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr);margin:0 0 14px">
+      <div class="kpi"><span>Booked</span><b><%= stalls.booked %></b></div>
+      <div class="kpi"><span>Reserved</span><b><%= stalls.reserved %></b></div>
+      <div class="kpi"><span>Available</span><b><%= stalls.total - stalls.booked - stalls.reserved %></b></div>
+    </div>
+    <div style="background:#eef1f7;border-radius:99px;height:12px;overflow:hidden"><div style="height:100%;width:<%= Math.round(stalls.booked_sqm / stalls.sqm * 100) %>%;background:var(--red)"></div></div>
+    <p class="muted"><%= stalls.booked_sqm %> of <%= stalls.sqm %> sqm booked. <a href="/admin/stalls">Manage stalls →</a></p>
+    <p class="muted" style="margin:0">Media: <%= media.images %> photos in <%= media.albums %> albums (<%= media.cloud %> on Cloudinary) · <%= media.docs %> documents</p>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Latest submissions</h2>
+  <div class="tablewrap"><table class="t">
+    <thead><tr><th>Ref</th><th>Type</th><th>Name</th><th>Company</th><th>Mobile</th><th>Status</th><th>Received</th></tr></thead>
+    <tbody>
+    <% for (const r of recent) { %>
+      <tr><td><a href="/admin/registrations/<%= r.id %>"><%= r.ref_code %></a></td><td><%= FORMS[r.type] ? FORMS[r.type].label : r.type %></td><td><%= r.name %></td><td><%= r.company %></td><td><%= r.mobile %></td><td><span class="pill <%= r.status %>"><%= r.status %></span></td><td><%= h.date(r.created_at) %></td></tr>
+    <% } %>
+    <% if (!recent.length) { %><tr><td colspan="7" class="muted">No submissions yet. They will appear here as soon as someone registers on the website.</td></tr><% } %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('_bottom') %>

@@ -1,0 +1,13 @@
+<%- include('partials/top') %>
+<%- include('partials/pagehead', { heading: 'Press', crumb: 'Media / Press', sub: 'Coverage, letters of support and media mentions.' }) %>
+<section class="section" style="padding-top:50px">
+  <div class="wrap grid g4" data-lightbox>
+    <% for (const p of press) { %>
+      <a class="press-card reveal" href="<%= p.link || h.img(p.image_url, 1800) %>" data-cap="<%= p.title %>" <%= p.link ? 'target=_blank rel=noopener' : '' %>>
+        <% if (p.image_url) { %><img src="<%= h.img(p.image_url, 600) %>" alt="<%= p.title %>" loading="lazy"><% } %>
+        <div><%= p.title %><% if (p.body) { %><br><small class="muted" style="font-weight:400"><%= p.body %></small><% } %></div>
+      </a>
+    <% } %>
+  </div>
+</section>
+<%- include('partials/bottom') %>
